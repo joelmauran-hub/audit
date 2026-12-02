@@ -33,6 +33,7 @@ textarea{min-height:56px;resize:vertical;}
 .q .qt{font-weight:600;font-size:14px;}
 .q .qe{font-size:13px;color:var(--mut);margin:4px 0 8px;white-space:pre-wrap;}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;}
+select.prio{font-size:11px;font-weight:700;padding:2px 4px;border-radius:10px;margin-left:8px;border:1px solid var(--line);background:#fff;max-width:150px;}
 .b-critique{background:#fdecea;color:var(--warn);}
 .b-haute{background:#fff4e0;color:#9a6200;}
 .b-light{background:#e6f4ea;color:var(--acc2);}
@@ -133,6 +134,7 @@ const NIVEAUX = [
   ["socle", "100% - Socle minimal"]
 ];
 const POIDS = {"0":1, "25":2, "50":3, "75":4, "mesure":5, "100":5, "socle":5};
+const PRIOS = ["P1 - Très haute","P2 - Haute","P3 - Moyenne","P4 - Basse","P5 - Très basse"];
 const PERIMETRE = ["Infrastructures techniques supportant le système d'information","Equipements mis à la disposition des utilisateurs","Applicatifs métiers mis en œuvre dans le cadre du SI","Utilisateurs du système d'information","Tiers intervenants extérieurs","Locaux et armoires techniques hébergeant le SI","Les sites"];
 
 let state = { mode:"complet", entity:{raison:"",adresse:"",date:"",auditeurs:"",participants:[]}, answers:{} };
@@ -220,7 +222,8 @@ function renderAudit(){
     if(sub.num!==curSub){ curSub=sub.num; subEl=document.createElement("h2"); subEl.style.cssText="font-size:14px;color:var(--mut);margin:14px 0 8px;"; subEl.textContent=sub.num+" "+sub.title; box.appendChild(subEl); }
     const q=document.createElement("div"); q.className="q";
     const badge = it.light ? '<span class="badge b-light">Essentielle</span>' : '';
-    const pb = it.priorite.indexOf("P1")===0 ? '<span class="badge b-critique">'+esc(it.priorite)+'</span>' : (it.priorite.indexOf("P2")===0?'<span class="badge b-haute">'+esc(it.priorite)+'</span>':'');
+    const pr = a.prio||it.priorite||"";
+    const pb = '<select class="prio" data-id="'+it.id+'" title="Priorité">'+PRIOS.map(p=>'<option value="'+p+'"'+(pr===p?" selected":"")+'>'+p+'</option>').join('')+'</select>';
     q.innerHTML='<div class="qt">'+esc(it.question)+badge+pb+'</div>'+
       (it.exigence?'<div class="qe">'+esc(it.exigence)+'</div>':'')+
       '<div class="row"><div><label class="f">Niveau de maturité</label><select data-id="'+it.id+'" data-f="niveau">'+
@@ -232,6 +235,7 @@ function renderAudit(){
       +'</div></div>';
     q.querySelector("select").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); updateProgress(answered,list.length); renderScores(); };
     const ta=q.querySelector("textarea"); if(ta) ta.oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
+    const ps=q.querySelector("select.prio"); if(ps) ps.onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].prio=e.target.value; save(); };
     q.querySelectorAll("textarea[data-per]").forEach(inp=>inp.oninput=e=>{ const parts=inp.getAttribute("data-per").split(":"); const id=parts[0], i=parts[1]; state.answers[id]=state.answers[id]||{}; state.answers[id].perimetre=state.answers[id].perimetre||{}; state.answers[id].perimetre[i]=e.target.value; save(); });
     box.appendChild(q);
   }
