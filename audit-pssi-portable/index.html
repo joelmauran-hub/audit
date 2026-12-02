@@ -55,6 +55,15 @@ table.sc th{background:#eef3f8;}
 .doc p{font-size:13px;white-space:pre-wrap;line-height:1.5;}
 .participant{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:6px;}
 .participant button{padding:6px 10px;}
+html{scroll-behavior:smooth;}
+.audit-layout{display:flex;gap:16px;align-items:flex-start;}
+.sommaire{flex:0 0 230px;position:sticky;top:64px;max-height:82vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;}
+.sommaire .titre{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:4px 8px 6px;}
+.sommaire a{display:block;padding:4px 8px;font-size:13px;color:var(--ink);text-decoration:none;border-radius:4px;}
+.sommaire a:hover{background:#eef3f8;color:var(--acc);}
+.sommaire a.sub{padding-left:20px;font-size:12px;color:var(--mut);}
+.audit-content{flex:1;min-width:0;}
+@media(max-width:800px){.audit-layout{flex-direction:column;}.sommaire{position:static;flex:none;width:100%;max-height:none;}}
 nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 20px;}
 nav button{background:none;border:none;border-bottom:3px solid transparent;color:var(--mut);border-radius:0;padding:12px 14px;font-weight:600;}
 nav button.active{color:var(--acc);border-bottom-color:var(--acc);}
@@ -98,7 +107,10 @@ nav button.active{color:var(--acc);border-bottom-color:var(--acc);}
     <h2>Questionnaire <span id="audit-sub"></span></h2>
     <div class="progress"><div id="audit-progress"></div></div>
     <div id="audit-info" style="font-size:12px;color:var(--mut);margin-bottom:12px;"></div>
-    <div id="questions"></div>
+    <div class="audit-layout">
+      <aside class="sommaire" id="sommaire"></aside>
+      <div class="audit-content" id="questions"></div>
+    </div>
   </div>
 
   <div class="panel" id="panel-scores">
@@ -209,13 +221,16 @@ function renderAudit(){
   const list=items(state.mode);
   document.getElementById("audit-sub").textContent = state.mode==="light" ? "(questions essentielles)" : "(référentiel complet)";
   const box=document.getElementById("questions"); box.innerHTML="";
+  const toc=document.getElementById("sommaire"); toc.innerHTML='<div class="titre">Sommaire</div>';
   let curS=null, curSub=null, sEl=null, subEl=null;
   let answered=0;
   for(const {s,sub,it} of list){
     const a=state.answers[it.id]||{};
     if(a.niveau) answered++;
-    if(s.num!==curS){ curS=s.num; sEl=document.createElement("h2"); sEl.textContent=s.num+". "+s.title; box.appendChild(sEl); curSub=null; }
-    if(sub.num!==curSub){ curSub=sub.num; subEl=document.createElement("h2"); subEl.style.cssText="font-size:14px;color:var(--mut);margin:14px 0 8px;"; subEl.textContent=sub.num+" "+sub.title; box.appendChild(subEl); }
+    if(s.num!==curS){ curS=s.num; sEl=document.createElement("h2"); sEl.id="sec-"+s.num; sEl.textContent=s.num+". "+s.title; box.appendChild(sEl); curSub=null;
+      const l=document.createElement("a"); l.href="#sec-"+s.num; l.textContent=s.num+". "+s.title; toc.appendChild(l); }
+    if(sub.num!==curSub){ curSub=sub.num; subEl=document.createElement("h2"); subEl.id="sub-"+sub.num; subEl.style.cssText="font-size:14px;color:var(--mut);margin:14px 0 8px;"; subEl.textContent=sub.num+" "+sub.title; box.appendChild(subEl);
+      if(sub.num){ const l=document.createElement("a"); l.href="#sub-"+sub.num; l.className="sub"; l.textContent=sub.num+" "+sub.title; toc.appendChild(l); } }
     const q=document.createElement("div"); q.className="q";
     const badge = it.light ? '<span class="badge b-light">Essentielle</span>' : '';
     const pr = a.prio||it.priorite||"";
