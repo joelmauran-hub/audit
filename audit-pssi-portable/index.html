@@ -213,7 +213,7 @@ function renderAudit(){
       (it.exigence?'<div class="qe">'+esc(it.exigence)+'</div>':'')+
       '<div class="row"><div><label class="f">Niveau de maturité</label><select data-id="'+it.id+'" data-f="niveau">'+
       NIVEAUX.map(n=>'<option value="'+n[0]+'"'+(a.niveau===n[0]?" selected":"")+'>'+n[1]+'</option>').join('')+
-      '</select></div><div><label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||"")+'</textarea></div></div>';
+      '</select></div><div><label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||it.pssi||"")+'</textarea></div></div>';
     q.querySelector("select").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); updateProgress(answered,list.length); renderScores(); };
     q.querySelector("textarea").oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
     box.appendChild(q);
@@ -268,7 +268,7 @@ function renderPssi(){
     if(s.num!==curS){curS=s.num;html+="<h2>"+esc(s.num)+". "+esc(s.title)+"</h2>";curSub=null;}
     if(sub.num!==curSub){curSub=sub.num;html+="<h3>"+esc(sub.num)+" "+esc(sub.title)+"</h3>";}
     html+="<p>"+esc(it.pssi)+"</p>";
-    if(a.com) html+='<p style="color:#555;font-size:12px;"><i>Commentaire : '+esc(a.com)+"</i></p>";
+    if(a.com && a.com!==it.pssi) html+='<p style="color:#555;font-size:12px;"><i>Commentaire : '+esc(a.com)+"</i></p>";
   }
   document.getElementById("pssi-doc").innerHTML=html;
 }
