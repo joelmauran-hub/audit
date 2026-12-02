@@ -249,10 +249,11 @@ function updateProgress(a,n){
 }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function applyPrioColor(sel, p){
-  const c = p.indexOf("P1")===0 ? "#fdecea" : p.indexOf("P2")===0 ? "#fff4e0" : p.indexOf("P3")===0 ? "#fffbe0" : p.indexOf("P4")===0 ? "#e6f4ea" : "#eef1f4";
+  const vivid = p.indexOf("P1")===0 || p.indexOf("P2")===0;
+  const c = p.indexOf("P1")===0 ? "#e53935" : p.indexOf("P2")===0 ? "#fb8c00" : p.indexOf("P3")===0 ? "#fdd835" : p.indexOf("P4")===0 ? "#43a047" : "#1e8e3e";
   sel.style.backgroundColor = c;
-  sel.style.color = "var(--ink)";
-  sel.style.borderColor = "var(--line)";
+  sel.style.color = vivid ? "#fff" : "var(--ink)";
+  sel.style.borderColor = "transparent";
 }
 
 function scores(){
