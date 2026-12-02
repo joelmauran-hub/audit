@@ -126,6 +126,7 @@ const NIVEAUX = [
   ["socle", "100% - Socle minimal"]
 ];
 const POIDS = {"0":1, "25":2, "50":3, "75":4, "mesure":5, "100":5, "socle":5};
+const PERIMETRE = ["Infrastructures techniques supportant le système d'information","Equipements mis à la disposition des utilisateurs","Applicatifs métiers mis en œuvre dans le cadre du SI","Utilisateurs du système d'information","Tiers intervenants extérieurs","Locaux et armoires techniques hébergeant le SI","Les sites"];
 
 let state = { mode:"complet", entity:{raison:"",adresse:"",date:"",auditeurs:"",participants:[]}, answers:{} };
 
@@ -214,9 +215,14 @@ function renderAudit(){
       (it.exigence?'<div class="qe">'+esc(it.exigence)+'</div>':'')+
       '<div class="row"><div><label class="f">Niveau de maturité</label><select data-id="'+it.id+'" data-f="niveau">'+
       NIVEAUX.map(n=>'<option value="'+n[0]+'"'+(a.niveau===n[0]?" selected":"")+'>'+n[1]+'</option>').join('')+
-      '</select></div><div><label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||it.pssi||"")+'</textarea></div></div>';
+      '</select></div><div>'+
+      (it.num==="1.2.1"
+        ? '<label class="f">Périmètre de la PSSI (onglet « PERIMETRE PSSI »)</label><table class="sc"><tr><th>Type de ressource</th><th>Ressources</th></tr>'+PERIMETRE.map((p,i)=>'<tr><td>'+esc(p)+'</td><td><input type="text" data-per="'+it.id+':'+i+'" value="'+esc((a.perimetre&&a.perimetre[i])||"")+'"></td></tr>').join('')+'</table>'
+        : '<label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||it.pssi||"")+'</textarea>')
+      +'</div></div>';
     q.querySelector("select").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); updateProgress(answered,list.length); renderScores(); };
-    q.querySelector("textarea").oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
+    const ta=q.querySelector("textarea"); if(ta) ta.oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
+    q.querySelectorAll("input[data-per]").forEach(inp=>inp.oninput=e=>{ const parts=inp.getAttribute("data-per").split(":"); const id=parts[0], i=parts[1]; state.answers[id]=state.answers[id]||{}; state.answers[id].perimetre=state.answers[id].perimetre||{}; state.answers[id].perimetre[i]=e.target.value; save(); });
     box.appendChild(q);
   }
   updateProgress(answered,list.length);
@@ -270,6 +276,7 @@ function renderPssi(){
     if(sub.num!==curSub){curSub=sub.num;html+="<h3>"+esc(sub.num)+" "+esc(sub.title)+"</h3>";}
     html+="<p>"+esc(it.pssi)+"</p>";
     if(a.com && a.com!==it.pssi) html+='<p style="color:#555;font-size:12px;"><i>Commentaire : '+esc(a.com)+"</i></p>";
+    if(a.perimetre && PERIMETRE.some((p,i)=>a.perimetre[i])) html+='<table class="sc"><tr><th>Type de ressource</th><th>Ressources</th></tr>'+PERIMETRE.map((p,i)=>'<tr><td>'+esc(p)+'</td><td>'+esc(a.perimetre[i]||"")+'</td></tr>').join('')+'</table>';
   }
   document.getElementById("pssi-doc").innerHTML=html;
 }
