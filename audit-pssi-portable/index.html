@@ -31,11 +31,11 @@ textarea{min-height:56px;resize:vertical;}
 .progress>div{height:100%;background:var(--acc2);width:0%;transition:width .3s;}
 .q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fbfcfe;}
 .q .qt{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.prio-wrap{margin-left:auto;display:flex;align-items:center;gap:4px;}
-.prio-label{font-size:12px;color:var(--mut);font-weight:600;}
+.prio-wrap{margin-left:auto;display:inline-flex;align-items:center;gap:6px;}
+.prio-label{font-size:12px;color:var(--mut);font-weight:600;line-height:1;display:inline-flex;align-items:center;height:100%;}
 .q .qe{font-size:13px;color:var(--mut);margin:4px 0 8px;white-space:pre-wrap;}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;}
-select.prio{font-size:11px;font-weight:700;padding:2px 4px;border-radius:10px;border:1px solid currentColor;background:#fff;max-width:150px;cursor:pointer;}
+select.prio{font-size:11px;font-weight:700;padding:3px 6px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);max-width:150px;cursor:pointer;line-height:1.2;}
 .b-critique{background:#fdecea;color:var(--warn);}
 .b-haute{background:#fff4e0;color:#9a6200;}
 .b-light{background:#e6f4ea;color:var(--acc2);}
@@ -249,8 +249,10 @@ function updateProgress(a,n){
 }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function applyPrioColor(sel, p){
-  const c = p.indexOf("P1")===0 ? "#b3261e" : p.indexOf("P2")===0 ? "#9a6200" : p.indexOf("P3")===0 ? "#b8860b" : p.indexOf("P4")===0 ? "#0e7c3a" : "#5b6b7b";
-  sel.style.color = c;
+  const c = p.indexOf("P1")===0 ? "#fdecea" : p.indexOf("P2")===0 ? "#fff4e0" : p.indexOf("P3")===0 ? "#fffbe0" : p.indexOf("P4")===0 ? "#e6f4ea" : "#eef1f4";
+  sel.style.backgroundColor = c;
+  sel.style.color = "var(--ink)";
+  sel.style.borderColor = "var(--line)";
 }
 
 function scores(){
