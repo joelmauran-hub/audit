@@ -52,12 +52,25 @@ table.sc th{background:#eef3f8;}
 .doc p{font-size:13px;white-space:pre-wrap;line-height:1.5;}
 .participant{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:6px;}
 .participant button{padding:6px 10px;}
-@media print{header,nav,.no-print{display:none!important;}body{background:#fff;}main{padding:0;}.panel{display:none!important;}#panel-pssi{display:block!important;}}
+.burger{font-size:18px;line-height:1;padding:7px 11px;}
+.menu{display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--line);border-radius:0 0 8px 0;box-shadow:0 6px 16px rgba(0,0,0,.15);min-width:220px;z-index:20;}
+.menu.open{display:block;}
+.menu button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:12px 16px;font-size:14px;}
+.menu button:last-child{border-bottom:none;}
+.menu button.active{color:var(--acc);font-weight:700;background:#eef3f8;}
+@media print{header,.menu,.no-print{display:none!important;}body{background:#fff;}main{padding:0;}.panel{display:none!important;}#panel-pssi{display:block!important;}}
 </style>
 </head>
 <body>
-<header>
+<header style="position:relative;">
+  <button class="ghost burger" id="burger" title="Menu" onclick="toggleMenu(event)">☰</button>
   <h1>Audit PSSI — ISO 27002 (application portable)</h1>
+  <div class="menu" id="menu">
+    <button data-tab="entite" class="active" onclick="showTab('entite')">Entité auditée</button>
+    <button data-tab="audit" onclick="showTab('audit')">Questionnaire</button>
+    <button data-tab="scores" onclick="showTab('scores')">Scores</button>
+    <button data-tab="pssi" onclick="showTab('pssi')">PSSI résultante</button>
+  </div>
   <div class="modes">
     <button id="mode-complet" onclick="setMode('complet')">Audit complet</button>
     <button id="mode-light" class="ghost" onclick="setMode('light')">Audit light</button>
@@ -68,12 +81,6 @@ table.sc th{background:#eef3f8;}
   <button class="ghost" onclick="exportSession()">Exporter JSON</button>
   <button onclick="showTab('pssi');window.scrollTo(0,0);">Générer la PSSI</button>
 </header>
-<nav>
-  <button data-tab="entite" class="active" onclick="showTab('entite')">Entité auditée</button>
-  <button data-tab="audit" onclick="showTab('audit')">Questionnaire</button>
-  <button data-tab="scores" onclick="showTab('scores')">Scores</button>
-  <button data-tab="pssi" onclick="showTab('pssi')">PSSI résultante</button>
-</nav>
 <main>
   <div class="panel active" id="panel-entite">
     <h2>Entité auditée</h2>
@@ -142,8 +149,11 @@ function setMode(m){
   document.getElementById("mode-light").className = m==="light"?"":"ghost";
   renderAudit(); renderScores();
 }
+function toggleMenu(ev){ ev.stopPropagation(); document.getElementById("menu").classList.toggle("open"); }
+document.addEventListener("click", ()=>document.getElementById("menu").classList.remove("open"));
 function showTab(t){
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===t));
+  document.getElementById("menu").classList.remove("open");
+  document.querySelectorAll(".menu button").forEach(b=>b.classList.toggle("active", b.dataset.tab===t));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+t));
   if(t==="audit") renderAudit();
   if(t==="scores") renderScores();
@@ -217,12 +227,12 @@ function renderAudit(){
       NIVEAUX.map(n=>'<option value="'+n[0]+'"'+(a.niveau===n[0]?" selected":"")+'>'+n[1]+'</option>').join('')+
       '</select></div><div>'+
       (it.num==="1.2.1"
-        ? '<label class="f">Périmètre de la PSSI (onglet « PERIMETRE PSSI »)</label><table class="sc"><tr><th>Type de ressource</th><th>Ressources</th></tr>'+PERIMETRE.map((p,i)=>'<tr><td>'+esc(p)+'</td><td><input type="text" data-per="'+it.id+':'+i+'" value="'+esc((a.perimetre&&a.perimetre[i])||"")+'"></td></tr>').join('')+'</table>'
+        ? '<label class="f">Périmètre de la PSSI (onglet « PERIMETRE PSSI »)</label><table class="sc"><tr><th>Type de ressource</th><th>Ressources</th></tr>'+PERIMETRE.map((p,i)=>'<tr><td>'+esc(p)+'</td><td><textarea data-per="'+it.id+':'+i+'" style="min-height:34px;">'+esc((a.perimetre&&a.perimetre[i])||"")+'</textarea></td></tr>').join('')+'</table>'
         : '<label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||it.pssi||"")+'</textarea>')
       +'</div></div>';
     q.querySelector("select").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); updateProgress(answered,list.length); renderScores(); };
     const ta=q.querySelector("textarea"); if(ta) ta.oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
-    q.querySelectorAll("input[data-per]").forEach(inp=>inp.oninput=e=>{ const parts=inp.getAttribute("data-per").split(":"); const id=parts[0], i=parts[1]; state.answers[id]=state.answers[id]||{}; state.answers[id].perimetre=state.answers[id].perimetre||{}; state.answers[id].perimetre[i]=e.target.value; save(); });
+    q.querySelectorAll("textarea[data-per]").forEach(inp=>inp.oninput=e=>{ const parts=inp.getAttribute("data-per").split(":"); const id=parts[0], i=parts[1]; state.answers[id]=state.answers[id]||{}; state.answers[id].perimetre=state.answers[id].perimetre||{}; state.answers[id].perimetre[i]=e.target.value; save(); });
     box.appendChild(q);
   }
   updateProgress(answered,list.length);
