@@ -229,7 +229,7 @@ function renderAudit(){
         ? '<label class="f">Périmètre de la PSSI (onglet « PERIMETRE PSSI »)</label><table class="sc"><tr><th>Type de ressource</th><th>Ressources</th></tr>'+PERIMETRE.map((p,i)=>'<tr><td>'+esc(p)+'</td><td><textarea data-per="'+it.id+':'+i+'" style="min-height:34px;">'+esc((a.perimetre&&a.perimetre[i])||"")+'</textarea></td></tr>').join('')+'</table>'
         : '<label class="f">Commentaire / preuves</label><textarea data-id="'+it.id+'" data-f="com" placeholder="Observations, preuves, écarts...">'+esc(a.com||it.pssi||"")+'</textarea>')
       +'</div></div>';
-    q.querySelector("select").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); refreshProgress(); renderScores(); };
+    q.querySelector("select[data-f='niveau']").onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].niveau=e.target.value; save(); refreshProgress(); renderScores(); };
     const ta=q.querySelector("textarea"); if(ta) ta.oninput=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].com=e.target.value; save(); };
     const ps=q.querySelector("select.prio"); if(ps){ applyPrioColor(ps, pr); ps.onchange=e=>{ state.answers[it.id]=state.answers[it.id]||{}; state.answers[it.id].prio=e.target.value; applyPrioColor(ps, e.target.value); save(); }; }
     q.querySelectorAll("textarea[data-per]").forEach(inp=>inp.oninput=e=>{ const parts=inp.getAttribute("data-per").split(":"); const id=parts[0], i=parts[1]; state.answers[id]=state.answers[id]||{}; state.answers[id].perimetre=state.answers[id].perimetre||{}; state.answers[id].perimetre[i]=e.target.value; save(); });
